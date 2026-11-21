@@ -1,0 +1,53 @@
+{
+  "name": "antigravity-zh-cn-pack",
+  "displayName": "Antigravity 智能体模式简中包",
+  "version": "0.5.0",
+  "description": "为 Antigravity 智能体模式提供简体中文思考引导（Thinking）、全局规则、技能、钩子与可回滚全菜单 UI 注入。",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "antigravity": ">=2.0.0 <3.0.0",
+    "platform": "darwin-arm64 || darwin-x64 || win32-x64 || win32-arm64"
+  },
+  "categories": [
+    "Localization",
+    "Agent"
+  ],
+  "activationEvents": [
+    "onStartup",
+    "onAgentMode"
+  ],
+  "contributes": {
+    "skills": [
+      {
+        "id": "antigravity-zh-cn",
+        "path": "skills/antigravity-zh-cn/SKILL.md"
+      }
+    ],
+    "rules": [
+      {
+        "id": "zh-cn-agent-always-on",
+        "path": "rules/AGENTS.md"
+      },
+      {
+        "id": "zh-cn-agent",
+        "path": "rules/zh-cn-agent.md"
+      }
+    ],
+    "hooks": [
+      {
+        "id": "zh-cn-agent-policy",
+        "command": "node",
+        "args": [
+          "hooks/zh-cn-agent-policy.mjs"
+        ]
+      }
+    ],
+    "sidecars": [
+      {
+        "id": "ui-localizer",
+        "path": "sidecars/ui-localizer/sidecar.json"
+      }
+    ]
+  }
+}

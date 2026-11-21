@@ -1,0 +1,21 @@
+{
+  "name": "ui-localizer",
+  "display_name": "Antigravity 简体中文界面",
+  "description": "仅连接本机 Antigravity 的环回 DevTools 端口，加载本地简体中文词库，并在普通启动时自动切换到本地调试会话。",
+  "command": "/usr/local/bin/node",
+  "args": [
+    "/Users/liukairui/.gemini/config/plugins/antigravity-zh-cn-pack/src/sidecar.mjs",
+    "--watch",
+    "--auto-handoff"
+  ],
+  "env": {
+    "ANTIGRAVITY_ZH_CN_LOCALE": "zh-CN",
+    "ANTIGRAVITY_ZH_CN_INSTALL_REV": "1795298938135"
+  },
+  "restart_policy": "on-failure",
+  "restart": "on-failure",
+  "capabilities": [
+    "local-network",
+    "devtools"
+  ]
+}
