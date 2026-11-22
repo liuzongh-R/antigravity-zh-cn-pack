@@ -93,11 +93,11 @@ export function evaluateAutoHandoff(context, handoffState, options = {}) {
     if (elapsed >= 0 && elapsed < cooldownMs) {
       return { shouldHandoff: false, reason: 'cooldown-active' };
     }
-    // Circuit breaker: if a recent relaunch still came back without a debug port, do not loop.
+    // Circuit breaker: if a recent relaunch attempt is still in-flight or came back without a debug port, do not loop.
     if (
       elapsed >= 0
       && elapsed < circuitWindowMs
-      && ['relaunched', 'aborted-still-running', 'error'].includes(handoffState.status)
+      && ['launching', 'relaunched', 'aborted-still-running', 'error'].includes(handoffState.status)
     ) {
       return { shouldHandoff: false, reason: 'circuit-breaker-open' };
     }
@@ -262,6 +262,53 @@ export async function runOnce(options = {}, runtime = {}) {
   return state;
 }
 
+function quoteWinArg(arg) {
+  const s = String(arg);
+  if (!/[\s"]/.test(s)) {
+    return s;
+  }
+  return `"${s.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, '$1$1')}"`;
+}
+
+function spawnDetachedHelper(helperArgs) {
+  if (process.platform === 'win32') {
+    // On Windows, language_server spawns sidecars inside a Job Object with KILL_ON_JOB_CLOSE.
+    // A regular child_process.spawn({ detached: true }) stays inside that Job Object and dies
+    // immediately when relaunch-helper closes Antigravity.exe, leaving Antigravity un-relaunched.
+    // Spawning via WMI Win32_Process.Create starts the helper under WmiPrvSE outside the Job Object.
+    const innerCmd = [process.execPath, ...helperArgs].map(quoteWinArg).join(' ');
+    const cmdLine = process.env.ELECTRON_RUN_AS_NODE === '1'
+      ? `cmd.exe /d /c "set ELECTRON_RUN_AS_NODE=1 && ${innerCmd}"`
+      : innerCmd;
+    const psScript = [
+      `$cmd = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('${Buffer.from(cmdLine, 'utf8').toString('base64')}'))`,
+      '$res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd }',
+      'if ($res.ReturnValue -eq 0) { Write-Output $res.ProcessId } else { exit 1 }'
+    ].join('; ');
+    const wmi = childProcess.spawnSync(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psScript],
+      { encoding: 'utf8', windowsHide: true, timeout: 6000 }
+    );
+    if (wmi.status === 0) {
+      const pid = Number((wmi.stdout || '').trim());
+      if (Number.isInteger(pid) && pid > 0) {
+        return pid;
+      }
+    }
+    return null;
+  }
+
+  const child = childProcess.spawn(process.execPath, helperArgs, {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide: true,
+    env: process.env
+  });
+  child.unref();
+  return child.pid ?? null;
+}
+
 async function triggerAutoHandoff(context) {
   const targetPort = await findFreeLoopbackPort();
   const preservedArgs = extractPreservedLaunchArgs(context.antigravityCommand);
@@ -274,21 +321,14 @@ async function triggerAutoHandoff(context) {
     helperArgs.push('--preserve-arg', arg);
   }
 
-  const child = childProcess.spawn(process.execPath, helperArgs, {
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true,
-    env: process.env
-  });
-  child.unref();
-
+  const helperPid = spawnDetachedHelper(helperArgs);
   const record = {
     pid: context.antigravityPid,
     attemptedAt: Date.now(),
     targetPort,
     preservedArgs,
-    helperPid: child.pid ?? null,
-    status: 'launching'
+    helperPid,
+    status: helperPid ? 'launching' : 'error'
   };
   await writeHandoffState(record);
   return record;

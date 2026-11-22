@@ -35,7 +35,35 @@ try {
 
   if (Test-Path -LiteralPath $PluginDir) { Remove-Item -LiteralPath $PluginDir -Recurse -Force }
   if (Test-Path -LiteralPath $RuntimeDir) { Remove-Item -LiteralPath $RuntimeDir -Recurse -Force }
-  Write-Host "[3/3] 已清理插件与运行状态目录。" -ForegroundColor Green
+  Write-Host "[3/4] 已清理插件与运行状态目录。" -ForegroundColor Green
+
+  $shortcutRoots = @(
+    (Join-Path $env:USERPROFILE "Desktop"),
+    (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"),
+    (Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar")
+  )
+  $restoredShortcuts = 0
+  try {
+    $wsh = New-Object -ComObject WScript.Shell
+    foreach ($dir in $shortcutRoots) {
+      if (-not (Test-Path -LiteralPath $dir)) { continue }
+      $lnks = Get-ChildItem -Path $dir -Filter "*Antigravity*.lnk" -Recurse -ErrorAction SilentlyContinue
+      foreach ($lnk in $lnks) {
+        try {
+          $sc = $wsh.CreateShortcut($lnk.FullName)
+          if ($sc.TargetPath -and ($sc.TargetPath -like "*Antigravity.exe") -and $sc.Arguments) {
+            $cleaned = ($sc.Arguments -replace '--remote-debugging-address=127\.0\.0\.1', '' -replace '--remote-debugging-port=\d+', '' -replace '\s+', ' ').Trim()
+            if ($cleaned -ne $sc.Arguments.Trim()) {
+              $sc.Arguments = $cleaned
+              $sc.Save()
+              $restoredShortcuts++
+            }
+          }
+        } catch {}
+      }
+    }
+  } catch {}
+  Write-Host "[4/4] 已还原 $restoredShortcuts 个快捷方式启动参数。" -ForegroundColor Green
 
   Write-Host ""
   Write-Host "[完成] 已卸载 Antigravity 简体中文汉化包。请正常退出并重开 Antigravity 恢复英文界面。" -ForegroundColor Green

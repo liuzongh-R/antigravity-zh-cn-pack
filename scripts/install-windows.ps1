@@ -306,6 +306,39 @@ try {
   }
   Write-Utf8NoBomFile -FilePath (Join-Path $InstallDir ".install-manifest.json") -Content (($manifest | ConvertTo-Json -Depth 10) + [Environment]::NewLine)
 
+  # Patch Desktop / Start Menu / TaskBar shortcuts so normal launches after PC reboot
+  # start directly with loopback debugging enabled (no flash / relaunch required).
+  $debugFlagStr = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222"
+  $shortcutRoots = @(
+    (Join-Path $env:USERPROFILE "Desktop"),
+    (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"),
+    (Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar")
+  )
+  $patchedShortcuts = 0
+  try {
+    $wsh = New-Object -ComObject WScript.Shell
+    foreach ($dir in $shortcutRoots) {
+      if (-not (Test-Path -LiteralPath $dir)) { continue }
+      $lnks = Get-ChildItem -Path $dir -Filter "*Antigravity*.lnk" -Recurse -ErrorAction SilentlyContinue
+      foreach ($lnk in $lnks) {
+        try {
+          $sc = $wsh.CreateShortcut($lnk.FullName)
+          if ($sc.TargetPath -and ($sc.TargetPath -like "*Antigravity.exe")) {
+            $curArgs = if ($sc.Arguments) { $sc.Arguments.Trim() } else { "" }
+            if ($curArgs -notlike "*--remote-debugging-port*") {
+              $sc.Arguments = if ($curArgs) { "$curArgs $debugFlagStr" } else { $debugFlagStr }
+              $sc.Save()
+              $patchedShortcuts++
+            }
+          }
+        } catch {}
+      }
+    }
+  } catch {}
+  if ($patchedShortcuts -gt 0) {
+    Write-Host "  - 已为 $patchedShortcuts 个 Antigravity 快捷方式启用本地环回调试参数（重启电脑后直接打开即为中文）" -ForegroundColor Gray
+  }
+
   Write-Host "[5/5] 安装完成！" -ForegroundColor Green
   Write-Host "  - 插件目录: $InstallDir" -ForegroundColor Gray
   Write-Host "  - 配置文件: $GeminiConfigFile (已启用自动加载)" -ForegroundColor Gray
