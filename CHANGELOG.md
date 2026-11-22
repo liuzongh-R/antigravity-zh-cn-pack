@@ -1,18 +1,28 @@
-# Changelog
+# 更新日志 (Changelog)
 
-## 0.5.0
+## 0.5.0 (2026-11-22)
 
-- **Added Chinese Thinking (Chain-of-Thought) guidance**: Added plugin Always-On `rules/AGENTS.md` and updated `rules/zh-cn-agent.md` and `skills/antigravity-zh-cn/SKILL.md` so the agent defaults to Simplified Chinese during internal reasoning (`Thinking`) as well as final replies, plans, and artifacts.
-- **Localized Thinking & Step Group UI**: Added UI translations and dynamic patterns for `Thinking`, `Thinking...`, `Thought Process`, `Thought for Xs`, `Thinking for Xs`, `Still thinking, X seconds`, `Thinking effort`, and unblocked step group headers (`[data-testid="tool-group-collapsible"]`) while keeping code/filenames protected.
-- **Expanded small menu coverage (+774 exact entries, +58 patterns, +18 placeholders)**: Covered context menus, split-pane menus, tab menus, sidebar customization/grouping/sorting/filtering menus, Fork menus, Side Question menus, Automations, Swarm/Coordinator menus, Git/VCS diff menus, and built-in browser menus.
-- **Upgraded translation matching engine (`v4`)**: Added whitespace normalization (`\u00a0`), automatic `...` <-> `…` ellipsis equivalence, safe case-insensitive whole-string fallback for UI menu labels, and `data-tooltip-content` attribute translation.
-- **Full macOS out-of-the-box adaptation**:
-  - `setup.sh`, `install.command`, `doctor.command`, and `uninstall.command` now automatically discover Homebrew/nvm/fnm/Volta Node.js paths in Finder double-click sessions and fall back to `Antigravity.app`'s bundled Electron Node runtime (`ELECTRON_RUN_AS_NODE=1`) when Node.js 22+ is not installed.
-  - Added support for both Apple Silicon (`arm64`) and Intel (`x64`) Macs, and both `/Applications/Antigravity.app` and `~/Applications/Antigravity.app`.
-  - Removed online `npm ci` requirement and missing `test/` directory failure during release installation.
-  - Replaced external `zip` call in `scripts/package-release.mjs` with a built-in pure Node.js ZIP builder that enforces LF line endings and embeds Unix `0755` executable permissions on `.command` and `.sh` scripts.
+### 核心新特性
+- **思考过程（Thinking / 思维链）与工具摘要全程简中化**：新增 Antigravity 2.x 原生 Always-On 全局规则 `rules/AGENTS.md`（同步更新 `rules/zh-cn-agent.md` 与 `skills/antigravity-zh-cn/SKILL.md`），引导智能体在内部思考、工具调用摘要（`toolSummary`）、回复、执行计划、任务列表与产物标题中默认使用简体中文，同时严格保留代码、路径、命令、快捷键与模型名。
+- **全界面深度汉化（2,955+ 精确词条 · 156+ 动态模式）**：
+  - 完整汉化设置面板（含 `Orchestrator` 协调器设置、权限预设、终端自动执行与沙箱、浏览器子智能体、Cookie 与浏览数据、细粒度 GitHub 权限、语音音色、快捷键方案、实验标志与环境覆盖）及全部小字说明；
+  - 完整汉化插件市场 9 大分类货架与 97+ 款官方/合作伙伴插件介绍，以及所有内置技能和斜杠命令介绍；
+  - 完整汉化模型选择器中的各模型悬停介绍、标签徽章、思考力度（Thinking effort）说明、每日/每周限额与重置倒计时；
+  - 同步支持注入并汉化 `plugin://` 协同团队（Swarm）侧边面板。
+- **右键菜单完整汉化（引擎 `v9`）**：在不修改官方应用包的前提下，运行时自动启用 Antigravity 官方内置 Base UI 右键菜单并实时汉化全部右键菜单项（卸载/停用时自动还原）。
+- **防半中半英保护机制**：修复宽泛动词正则模式（`Configure`/`Open`/`Enable`/`Toggle` 等）导致未收录长句变成半中半英的问题，并内置半中半英 DOM 自动复原逻辑。
+
+### 关键修复
+- **修复 Windows 重启电脑后打开英文并反复闪退的问题**：
+  - 在 `src/sidecar.mjs` 中，Windows 端改用 WMI `Win32_Process.Create` 拉起 `relaunch-helper.mjs`，彻底脱离 `Antigravity.exe` / `language_server` 的 Windows Job Object（`KILL_ON_JOB_CLOSE`），解决关窗重启时 helper 被连坐杀死导致的闪退；
+  - 在 `evaluateAutoHandoff` 熔断器中补全 `'launching'` 状态，彻底杜绝异常场景下的循环重启；
+  - 在 `scripts/install-windows.ps1` 中自动为桌面、开始菜单与任务栏快捷方式注入 `--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222`（并在 `scripts/uninstall-windows.ps1` 卸载时自动清理还原），实现重启电脑后直接双击图标秒开中文。
+
+### 跨平台与打包优化
+- **Windows / macOS 独立分包发布**：`scripts/package-release.mjs` 分别构建 `antigravity-zh-cn-pack-0.5.0-windows.zip` 与 `antigravity-zh-cn-pack-0.5.0-macos.zip`，各自仅保留对应平台脚本，内置纯 Node.js ZIP 打包器为 macOS `.command`/`.sh` 自动写入 Unix `0755` 权限位并统一 `LF` 换行符。
+- **macOS 零依赖开箱即用**：同时支持 Apple Silicon（`arm64`）与 Intel（`x64`），未安装 Node.js 22+ 时自动复用 `Antigravity.app` 内置运行时（`ELECTRON_RUN_AS_NODE=1`），全程支持离线安装。
 
 ## 0.4.0
 
-- Added Windows one-click scripts (`install-windows.bat`, `doctor-windows.bat`, `uninstall-windows.bat`) and auto-handoff loopback debugging.
-- Expanded dictionary for Antigravity 2.34.0.
+- 新增 Windows 一键安装/诊断/卸载脚本（`install-windows.bat`、`doctor-windows.bat`、`uninstall-windows.bat`）与本地环回自动切换。
+- 适配 Antigravity 2.34.0 词库。
