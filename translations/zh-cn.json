@@ -1,6 +1,6 @@
 {
   "locale": "zh-CN",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "style": "技术自然，品牌保留",
   "exact": {
     "About": "关于",
@@ -968,7 +968,7 @@
     "Connect to SSH Host…": "连接到 SSH 主机…",
     "Models & Usage": "模型与用量",
     "Weekly Limit Remaining": "本周剩余额度",
-    "You can upgrade to a Google AI Ultra plan to receive higher rate limits.": "你可以升级到 Google AI Ultra 套餐以获得更高的速率限制。",
+    "You can upgrade to a Google AI Ultra plan to receive higher rate limits.": "你可以升级到 Google AI Ultra 套餐以获得更高的速率与额度上限。",
     "When toggled on, Antigravity will use your AI credits to fulfill model requests once you're out of model quota. Antigravity will always use your model quota first before using AI credits.": "开启后，当模型额度用尽时，Antigravity 将使用你的 AI 点数来响应模型请求。Antigravity 始终会优先消耗模型额度。",
     "Query Arize AX projects, traces, datasets, and experiments from Antigravity, with skills for tracing, evals, and prompt optimization.": "在 Antigravity 中查询 Arize AX 项目、调用链、数据集和实验，并提供链路追踪、评估与提示词优化技能。",
     "SEO workflows on live Semrush data: keyword research, site audits, backlinks, competitor, traffic and market analytics, PPC, and AI brand visibility.": "基于实时 Semrush 数据的 SEO 工作流：关键词研究、站点审计、反向链接、竞争对手、流量与市场分析、PPC 广告以及 AI 品牌可见度。",
@@ -980,7 +980,7 @@
     "Thought process": "思考过程",
     "Thinking effort": "思考力度",
     "Thinking Effort": "思考深度",
-    "Controls how much time and quota the model spends reasoning before responding. Higher effort improves accuracy on hard problems, at the cost of slower responses and higher quota use.": "控制模型在回复前投入推理的时间与配额。更高的思考力度可提升复杂问题的准确率，但响应会更慢且消耗更多配额。",
+    "Controls how much time and quota the model spends reasoning before responding. Higher effort improves accuracy on hard problems, at the cost of slower responses and higher quota use.": "控制模型在回复前投入推理的时间与额度。更高的思考力度可提升难题准确率，但响应更慢且消耗更多额度。",
     "Working": "工作中",
     "Exploring": "正在探索",
     "Explored": "已探索",
@@ -1868,11 +1868,11 @@
     "Open in new tab": "在新标签页中打开",
     "Orchestrator": "Orchestrator 协调器",
     "Orchestrator Settings": "Orchestrator 协调器设置",
-    "Choose the models Orchestrator uses. A larger, smarter orchestrator model with a faster, cheaper executor gives high quality for fewer tokens.": "选择 Orchestrator 使用的模型。使用更强大、更智能的规划模型配合更快、更经济的执行模型，可以用更少的 Token 获得高质量结果。",
-    "Orchestrator Model": "规划模型 (Orchestrator Model)",
-    "Plans the work, makes design decisions, and reviews the result. Pick a top-tier model. You can also pick one per conversation from the Orchestrator row in the model menu.": "负责规划工作、做出设计决策并审查结果。建议选择顶级模型。你也可以在模型菜单的 Orchestrator 行中为每个对话单独选择。",
+    "Choose the models Orchestrator uses. A larger, smarter orchestrator model with a faster, cheaper executor gives high quality for fewer tokens.": "选择 Orchestrator 使用的模型。搭配更强大的协调模型与更快、更经济的执行模型，可用更少 Token 获得高质量结果。",
+    "Orchestrator Model": "Orchestrator 协调器模型",
+    "Plans the work, makes design decisions, and reviews the result. Pick a top-tier model. You can also pick one per conversation from the Orchestrator row in the model menu.": "负责规划工作、做出设计决策并审查结果，建议选择顶级模型。你也可以在模型菜单的 Orchestrator 行中按对话单独选择。",
     "Carries out the plan: searches, edits, builds, and tests. Pick a faster, cheaper model.": "负责执行计划：搜索、编辑、构建与测试。建议选择速度更快、成本更低的模型。",
-    "The Orchestrator's own planner": "Orchestrator 默认规划模型",
+    "The Orchestrator's own planner": "Orchestrator 协调器自身的规划模型",
     "Offloads routine steps to a faster executor. Same quality, fewer tokens used.": "将常规步骤分流给更快的执行模型。保持同等质量，消耗更少 Token。",
     "Neon that may offload routine steps to Hydrogen. Same Neon-level quality, fewer tokens used.": "可将常规步骤分流至 Hydrogen 的 Neon 模式。保持同等 Neon 级质量，消耗更少 Token。",
     "Argon that may offload routine steps to Hydrogen. Same Argon-level quality, fewer tokens used.": "可将常规步骤分流至 Hydrogen 的 Argon 模式。保持同等 Argon 级质量，消耗更少 Token。",
@@ -2951,7 +2951,23 @@
     "Tools to analyze protein sequence, structure, function, interactions, and pathways.": "用于分析蛋白质序列、结构、功能、相互作用与信号通路的工具集。",
     "Tools to work with molecules, their properties, and the data associated with them.": "用于处理分子结构、理化性质及相关科研数据的工具集。",
     "Transcribe meetings, interviews, podcasts and videos in 119 languages, then write minutes, show notes and subtitles from the transcripts.": "支持 119 种语言的会议、访谈、播客与视频转写，并基于转写文本自动生成纪要、节目单与字幕。",
-    "Work with local Obsidian vaults using the Obsidian CLI and skills for Markdown, Bases, Canvas, Sync and Publish, web extraction, and templates.": "通过 Obsidian CLI 与技能操作本地 Obsidian 知识库，支持 Markdown、Bases、Canvas、同步与发布、网页剪藏及模板。"
+    "Work with local Obsidian vaults using the Obsidian CLI and skills for Markdown, Bases, Canvas, Sync and Publish, web extraction, and templates.": "通过 Obsidian CLI 与技能操作本地 Obsidian 知识库，支持 Markdown、Bases、Canvas、同步与发布、网页剪藏及模板。",
+    "For your hardest, long-horizon tasks": "适用于最高难度、长周期的复杂任务",
+    "The precursor to Helium for speed and efficiency": "Helium 的前代模型，主打高速度与高效率",
+    "Neon that may offload routine steps to Helium. Same Neon-level quality, fewer tokens used.": "可将常规步骤分流给 Helium 的 Neon 协调器。保持 Neon 级质量，消耗更少 Token。",
+    "Carbon that may offload routine steps to Helium. Same Carbon-level quality, fewer tokens used.": "可将常规步骤分流给 Helium 的 Carbon 协调器。保持 Carbon 级质量，消耗更少 Token。",
+    "Applies to /btw and messages sent after this turn": "适用于 /btw 及本轮之后发送的消息",
+    "Higher usage limits": "更高的用量上限",
+    "Choose model": "选择模型",
+    "Model Selection": "模型选择",
+    "Model selection": "模型选择",
+    "The models of this machine are still loading.": "当前设备的模型列表仍在加载中。",
+    "No models are enabled by your organization policy. Contact your administrator to allow models.": "你的组织策略未启用任何模型，请联系管理员开放模型权限。",
+    "AI Credits are used when you've exceeded your model quota.": "当你的模型额度用尽后，将使用 AI 点数。",
+    "Add your Google AI Studio key to use Gemini models at API pricing for chats on this computer.": "添加你的 Google AI Studio 密钥，即可在此电脑的对话中按 API 计费使用 Gemini 模型。",
+    "About thinking effort": "关于思考力度",
+    "Orchestrator model selection": "Orchestrator 协调器模型选择",
+    "Default uses server-managed routing and Orchestrator quota. Custom pins specific models for orchestration and execution.": "“默认”使用服务端托管路由与 Orchestrator 额度；“自定义”可为协调与执行分别指定固定模型。"
   },
   "inlinePhrases": {
     "New Conversation": "新建会话",
@@ -3866,6 +3882,46 @@
       "source": "^\\((\\d[\\d,]*)\\s+tokens\\)\\s*([\\d.]+%)$",
       "flags": "",
       "target": "（$1 tokens）$2"
+    },
+    {
+      "source": "^Models within this group:\\s*(.+)$",
+      "flags": "",
+      "target": "此分组包含的模型：$1"
+    },
+    {
+      "source": "^Select model, current:\\s*(.+?)\\.\\s*Applies to /btw and messages sent after this turn$",
+      "flags": "",
+      "target": "选择模型，当前：$1。适用于 /btw 及本轮之后发送的消息"
+    },
+    {
+      "source": "^Thinking effort for\\s+(.+)$",
+      "flags": "",
+      "target": "$1 的思考力度"
+    },
+    {
+      "source": "^Your quota for this model resets at\\s+(.+)\\.$",
+      "flags": "",
+      "target": "此模型的额度将于 $1 重置。"
+    },
+    {
+      "source": "^Your quota for\\s+(.+?)\\s+resets at\\s+(.+)\\.$",
+      "flags": "",
+      "target": "$1 的额度将于 $2 重置。"
+    },
+    {
+      "source": "^Your quota for\\s+(.+?)\\s+will reset on\\s+(.+?)\\.\\s*Switch to another available model to continue\\.$",
+      "flags": "",
+      "target": "$1 的额度将于 $2 重置。请切换到其他可用模型以继续。"
+    },
+    {
+      "source": "^Your quota for\\s+(.+?)\\s+has been reached\\.\\s*Switch to another available model to continue\\.$",
+      "flags": "",
+      "target": "$1 的额度已用尽。请切换到其他可用模型以继续。"
+    },
+    {
+      "source": "^Agent:\\s*(.+?)\\.\\s*Change it in the model menu\\.$",
+      "flags": "",
+      "target": "智能体：$1。可在模型菜单中切换。"
     }
   ],
   "attributes": {

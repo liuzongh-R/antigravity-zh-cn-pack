@@ -1,5 +1,13 @@
 # 更新日志 (Changelog)
 
+## 0.6.2 (2026-12-21)
+
+### 模型列表与设置页模型分组小圆点悬停介绍全量汉化
+- **补齐 2.42.0 模型小圆点（`ⓘ`）悬停说明与额度提示**：
+  - `Gemini Carbon` 小圆点介绍：`For your hardest, long-horizon tasks` → `适用于最高难度、长周期的复杂任务`
+  - `Gemini Hydrogen` 小圆点介绍：`The precursor to Helium for speed and efficiency` → `Helium 的前代模型，主打高速度与高效率`
+  - `Orchestrator (Neon)` / `Orchestrator (Carbon)` 协调器模型小圆点说明、设置页“模型与用量”中模型分组小圆点提示（`Models within this group: ...` → `此分组包含的模型：...`）、思考力度（`Extra High` → `极高`）以及额度重置/升级提示。
+
 ## 0.6.1 (2026-12-21)
 
 ### Antigravity 2.42.0 全量小菜单、设置页与插件市场残留英文清零

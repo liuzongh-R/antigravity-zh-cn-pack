@@ -1,7 +1,7 @@
 {
   "name": "antigravity-zh-cn-pack",
   "displayName": "Antigravity 智能体模式简中包",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "为 Antigravity 智能体模式提供简体中文思考引导（Thinking）、全局规则、技能、钩子与可回滚全菜单 UI 注入。",
   "publisher": "local",
   "license": "MIT",
