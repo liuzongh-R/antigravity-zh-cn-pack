@@ -1,5 +1,13 @@
 # 更新日志 (Changelog)
 
+## 0.6.1 (2026-12-21)
+
+### Antigravity 2.42.0 全量小菜单、设置页与插件市场残留英文清零
+- **实机全界面逐项排查补齐（+92 条精确词条 · +11 条动态模式，累计 3,048 精确短语 + 167 动态模式）**：
+  - **小菜单与右键菜单**：补齐侧边栏 `Show N More`（`展开其余 N 项`）、左上角应用菜单 `Application Menu` / `Version x.y.z`（`版本 x.y.z`）、会话更多选项与右键菜单 `Mark Unread` / `Mark Read`（`标为未读` / `标为已读`）、底部模型选择器订阅卡片（`Higher limits on AI Ultra`、`Upgrade to AI Ultra`）及智能体运行中权限提示。
+  - **设置页与自定义项**：补齐左侧搜索框（`Search settings`）、分组标题（`PREFERENCES` / `SYSTEM`）、通用页副标题、隐私与节日装饰选项（`Hide name and email`、`Seasonal touches`、`Small holiday details through Jan 1`）、Token 预算明细（`Skills: N tokens`、`Mcp Tools: N tokens`、`N / M tokens (P%)`）、数据收集提示，以及 `automation`、`document_deliverables`、`genie-4-live-world`、`swarm_pane`、`theme`、`antigravity-guide`、`conversations`、`gemini-api-dev`、`gemini-live-api-dev` 等 2.42.0 新增/更新的内置技能介绍。
+  - **插件市场**：补齐 2.42.0 新增的机器人与硬件工程、科研套件（`CAD and Simulation`、`Robotics Simulation (MuJoCo)`、`Human-Robot Interaction`、`Mass Spectrometry`、`Structural Biology`、`Chemistry`）及 `Kling AI`、`Tripo 3D`、`CodeRabbit`、`Databricks`、`Zapier`、`mumo`、`Scriptivox`、`Obsidian`、`Adspirer` 等卡片介绍与隐私声明。
+
 ## 0.6.0 (2026-12-21)
 
 ### 适配 Antigravity 2.42.0+（Electron 44 / Chromium 152）
