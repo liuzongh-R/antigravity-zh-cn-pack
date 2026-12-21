@@ -52,7 +52,7 @@ try {
         try {
           $sc = $wsh.CreateShortcut($lnk.FullName)
           if ($sc.TargetPath -and ($sc.TargetPath -like "*Antigravity.exe") -and $sc.Arguments) {
-            $cleaned = ($sc.Arguments -replace '--remote-debugging-address=127\.0\.0\.1', '' -replace '--remote-debugging-port=\d+', '' -replace '\s+', ' ').Trim()
+            $cleaned = ($sc.Arguments -replace '--remote-debugging-address=127\.0\.0\.1', '' -replace '--remote-debugging-port=\d+', '' -replace '--user-data-dir="[^"]*"', '' -replace '--user-data-dir=\S+', '' -replace '\s+', ' ').Trim()
             if ($cleaned -ne $sc.Arguments.Trim()) {
               $sc.Arguments = $cleaned
               $sc.Save()

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const PACKAGE_NAME = 'antigravity-zh-cn-pack';
-export const TARGET_ANTIGRAVITY_VERSION = '2.34.0';
+export const TARGET_ANTIGRAVITY_VERSION = '2.42.0';
 export const SUPPORTED_ANTIGRAVITY_VERSIONS = ['2.x'];
 
 export function isSupportedAntigravityVersion(version) {
@@ -46,10 +46,21 @@ export const ANTIGRAVITY_USER_DATA_DIR = IS_WINDOWS
   ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Antigravity')
   : path.join(os.homedir(), 'Library', 'Application Support', 'Antigravity');
 
+// Non-default Electron userData dir required by Chromium 136+ / Electron 44+
+// so that --remote-debugging-port is honored without touching ~/.gemini data.
+export const ANTIGRAVITY_DEBUG_USER_DATA_DIR = IS_WINDOWS
+  ? path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Antigravity-zh-cn')
+  : path.join(os.homedir(), 'Library', 'Application Support', 'Antigravity-zh-cn');
+
 export const ANTIGRAVITY_LANGUAGE_PACKS = path.join(ANTIGRAVITY_USER_DATA_DIR, 'languagepacks.json');
 export const ANTIGRAVITY_DEVTOOLS_ACTIVE_PORT_FILE = path.join(ANTIGRAVITY_USER_DATA_DIR, 'DevToolsActivePort');
+export const ANTIGRAVITY_DEBUG_DEVTOOLS_ACTIVE_PORT_FILE = path.join(ANTIGRAVITY_DEBUG_USER_DATA_DIR, 'DevToolsActivePort');
 export const ANTIGRAVITY_SINGLETON_LOCK = path.join(
   ANTIGRAVITY_USER_DATA_DIR,
+  IS_WINDOWS ? 'lockfile' : 'SingletonLock'
+);
+export const ANTIGRAVITY_DEBUG_SINGLETON_LOCK = path.join(
+  ANTIGRAVITY_DEBUG_USER_DATA_DIR,
   IS_WINDOWS ? 'lockfile' : 'SingletonLock'
 );
 

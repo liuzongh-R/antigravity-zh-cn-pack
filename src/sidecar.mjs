@@ -75,7 +75,7 @@ export function evaluateAutoHandoff(context, handoffState, options = {}) {
   if (context.isHeadless) {
     return { shouldHandoff: false, reason: 'headless-mode' };
   }
-  if (context.hasRemoteDebuggingPort) {
+  if (context.hasRemoteDebuggingPort && context.hasCustomUserDataDir) {
     return { shouldHandoff: false, reason: 'already-has-debug-port' };
   }
   if (typeof context.antigravityUptimeSec !== 'number' || context.antigravityUptimeSec > maxFreshUptimeSec) {
@@ -115,7 +115,7 @@ export async function runOnce(options = {}, runtime = {}) {
   }
 
   const context = await getAntigravityContext();
-  if (options.autoHandoff && !context.hasRemoteDebuggingPort) {
+  if (options.autoHandoff && (!context.hasRemoteDebuggingPort || !context.hasCustomUserDataDir)) {
     const handoffState = await readHandoffState();
     const decision = evaluateAutoHandoff(context, handoffState, { autoHandoff: true });
     if (decision.shouldHandoff) {

@@ -1,5 +1,14 @@
 # 更新日志 (Changelog)
 
+## 0.6.0 (2026-12-21)
+
+### 适配 Antigravity 2.42.0+（Electron 44 / Chromium 152）
+- **解决升级新版后全平台汉化失效的问题**：
+  - Antigravity 2.42.0 将底层升级至 Electron 44.9.1 / Chromium 152。受 Chromium 136+ 上游安全变更影响，使用默认 Electron `userData` 目录时 `--remote-debugging-port` 会被静默忽略，导致本地汉化边车无法连接 CDP 端口。
+  - **Windows & macOS 统一适配**：所有启动入口（`install-windows.ps1` 快捷方式配置、`scripts/setup.mjs`、`src/relaunch-helper.mjs`）现统一传入专用的非默认 `--user-data-dir`（Windows 为 `%APPDATA%\Antigravity-zh-cn`，macOS 为 `~/Library/Application Support/Antigravity-zh-cn`），并在首次创建时自动迁移窗口/偏好状态；所有聊天记录、登录凭据与插件数据均位于 `~/.gemini/`，100% 完整保留。
+  - **自动更新后无缝恢复**：`src/sidecar.mjs` 新增 `hasCustomUserDataDir` 检测，在自动更新重启后未带 `--user-data-dir` 时也能触发安全交接恢复汉化；卸载脚本 `uninstall-windows.ps1` 同步清理 `--user-data-dir` 参数。
+- **消除 `HostBridgeServer` 日志刷屏**：优化 `src/antigravity.mjs` 的 `discoverDebugPorts()`，当已配置调试端口但未监听时不再向内部 `HostBridgeServer` 端口盲发 `/json/version` 请求。
+
 ## 0.5.0 (2026-11-22)
 
 ### 核心新特性

@@ -5,12 +5,15 @@ import net from 'node:net';
 import path from 'node:path';
 import {
   ANTIGRAVITY_APP_PATH,
+  ANTIGRAVITY_DEBUG_DEVTOOLS_ACTIVE_PORT_FILE,
+  ANTIGRAVITY_DEBUG_USER_DATA_DIR,
   ANTIGRAVITY_DEVTOOLS_ACTIVE_PORT_FILE,
   ANTIGRAVITY_EXECUTABLE,
   ANTIGRAVITY_INFO_PLIST,
   ANTIGRAVITY_LANGUAGE_PACKS,
   ANTIGRAVITY_MACOS_APP_CANDIDATES,
   ANTIGRAVITY_MACOS_EXE_CANDIDATES,
+  ANTIGRAVITY_USER_DATA_DIR,
   ANTIGRAVITY_WINDOWS_EXE_CANDIDATES,
   IS_WINDOWS
 } from './paths.mjs';
@@ -152,9 +155,26 @@ export async function hasZhCnLanguagePack() {
   }
 }
 
+export async function seedDebugUserDataDir() {
+  try {
+    await fsp.mkdir(ANTIGRAVITY_DEBUG_USER_DATA_DIR, { recursive: true });
+    for (const fileName of ['app-storage.json', 'window-state.json', 'languagepacks.json']) {
+      const src = path.join(ANTIGRAVITY_USER_DATA_DIR, fileName);
+      const dst = path.join(ANTIGRAVITY_DEBUG_USER_DATA_DIR, fileName);
+      if (fs.existsSync(src) && !fs.existsSync(dst)) {
+        await fsp.copyFile(src, dst).catch(() => {});
+      }
+    }
+  } catch {
+    // best effort
+  }
+  return ANTIGRAVITY_DEBUG_USER_DATA_DIR;
+}
+
 export async function readDevToolsActivePort() {
   const candidates = [
     process.env.AGY_BROWSER_ACTIVE_PORT_FILE,
+    ANTIGRAVITY_DEBUG_DEVTOOLS_ACTIVE_PORT_FILE,
     ANTIGRAVITY_DEVTOOLS_ACTIVE_PORT_FILE
   ].filter(Boolean);
 
@@ -348,6 +368,14 @@ export function parseDebugPortFromCommand(command) {
   return Number.isInteger(port) && port >= 0 && port <= 65535 ? port : null;
 }
 
+export function parseUserDataDirFromCommand(command) {
+  if (typeof command !== 'string') {
+    return null;
+  }
+  const match = command.match(/--user-data-dir=(?:"([^"]+)"|'([^']+)'|(\S+))/);
+  return match ? (match[1] ?? match[2] ?? match[3] ?? null) : null;
+}
+
 export function extractPreservedLaunchArgs(command) {
   if (typeof command !== 'string') {
     return [];
@@ -394,6 +422,11 @@ export async function getAntigravityContext(startPid = process.pid) {
   }
 
   const configuredDebugPort = agProc ? parseDebugPortFromCommand(agProc.command) : null;
+  const configuredUserDataDir = agProc ? parseUserDataDirFromCommand(agProc.command) : null;
+  const hasCustomUserDataDir = Boolean(
+    configuredUserDataDir
+    && path.resolve(configuredUserDataDir).toLowerCase() !== path.resolve(ANTIGRAVITY_USER_DATA_DIR).toLowerCase()
+  );
   const lsPorts = lsProc ? await listeningPortsForPid(lsProc.pid) : [];
   const antigravityExecutable = agProc?.executablePath || findAntigravityExecutablePath();
 
@@ -404,6 +437,8 @@ export async function getAntigravityContext(startPid = process.pid) {
     antigravityUptimeSec: agProc?.uptimeSec ?? null,
     hasRemoteDebuggingPort: configuredDebugPort !== null,
     configuredDebugPort,
+    configuredUserDataDir,
+    hasCustomUserDataDir,
     isHeadless: Boolean(agProc?.command && /(?:^|\s)--headless(?:\s|$)/.test(agProc.command)),
     lsPid: lsProc?.pid ?? null,
     lsPorts
@@ -580,13 +615,17 @@ export async function discoverDebugPorts(options = {}) {
     candidates.add(context.configuredDebugPort);
   }
 
-  for (const port of ownedPorts) {
-    candidates.add(port);
-  }
-
   for (const explicit of options.explicitPorts ?? []) {
     if (Number.isInteger(explicit) && explicit > 0 && (ownedSet.size === 0 || ownedSet.has(explicit))) {
       candidates.add(explicit);
+    }
+  }
+
+  // Only fall back to scanning remaining owned ports if no configured/active port matched,
+  // and skip ports if configuredDebugPort was explicitly set but isn't listening (e.g. Electron 44 HostBridgeServer).
+  if (candidates.size === 0 && !context.configuredDebugPort) {
+    for (const port of ownedPorts) {
+      candidates.add(port);
     }
   }
 

@@ -2,7 +2,7 @@
 
 > 为 **Google Antigravity 2.x** 智能体模式提供全界面简体中文汉化与中文思考过程（Thinking / 思维链）引导，支持 **Windows (`x64` / `arm64`)** 与 **macOS (`Apple Silicon` / `Intel`)**，零侵入官方应用包、一键安装与可回滚卸载。
 
-[![Version](https://img.shields.io/badge/version-0.5.0-blue.svg)](https://github.com/liuzongh-R/antigravity-zh-cn-pack/releases)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue.svg)](https://github.com/liuzongh-R/antigravity-zh-cn-pack/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey.svg)](https://github.com/liuzongh-R/antigravity-zh-cn-pack/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -34,16 +34,16 @@
 
 请前往 [Releases](https://github.com/liuzongh-R/antigravity-zh-cn-pack/releases) 页面，按操作系统下载对应的独立安装包：
 
-### Windows 安装（`antigravity-zh-cn-pack-0.5.0-windows.zip`）
+### Windows 安装（`antigravity-zh-cn-pack-0.6.0-windows.zip`）
 1. 解压压缩包并进入 `antigravity-zh-cn-pack` 目录。
-2. 双击 **`install-windows.bat`** 一键安装并自动注入当前界面。
+2. 双击 **`install-windows.bat`** 一键安装（已全面适配 Antigravity 2.42+ / Electron 44+，自动配置快捷方式本地调试参数与独立 `--user-data-dir`，不影响 `~/.gemini` 下的聊天记录、账号与插件）。
 3. 常用辅助脚本：
    - **`doctor-windows.bat`**：运行状态与汉化注入诊断。
-   - **`uninstall-windows.bat`**：一键卸载并回滚。
+   - **`uninstall-windows.bat`**：一键卸载并还原快捷方式。
 
 详细说明可查看 [README-WINDOWS.md](README-WINDOWS.md)。
 
-### macOS 安装（`antigravity-zh-cn-pack-0.5.0-macos.zip`）
+### macOS 安装（`antigravity-zh-cn-pack-0.6.0-macos.zip`）
 支持 Apple Silicon（`M1/M2/M3/M4`）与 Intel 机型，**无需提前安装 Node.js**（若未检测到系统 Node.js 22+，会自动复用 `Antigravity.app` 内置运行时，支持离线安装）：
 1. 解压压缩包并进入 `antigravity-zh-cn-pack` 目录。
 2. 双击 **`install.command`** 一键安装。

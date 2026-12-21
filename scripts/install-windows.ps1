@@ -306,9 +306,22 @@ try {
   }
   Write-Utf8NoBomFile -FilePath (Join-Path $InstallDir ".install-manifest.json") -Content (($manifest | ConvertTo-Json -Depth 10) + [Environment]::NewLine)
 
-  # Patch Desktop / Start Menu / TaskBar shortcuts so normal launches after PC reboot
-  # start directly with loopback debugging enabled (no flash / relaunch required).
-  $debugFlagStr = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222"
+  # Seed a dedicated non-default Electron userData dir required by Electron 44+ / Chromium 136+
+  # so that --remote-debugging-port is honored without affecting ~/.gemini data.
+  $defaultUserDataDir = Join-Path $env:APPDATA "Antigravity"
+  $debugUserDataDir = Join-Path $env:APPDATA "Antigravity-zh-cn"
+  New-Item -ItemType Directory -Path $debugUserDataDir -Force | Out-Null
+  foreach ($seedFile in @("app-storage.json", "window-state.json", "languagepacks.json")) {
+    $seedSrc = Join-Path $defaultUserDataDir $seedFile
+    $seedDst = Join-Path $debugUserDataDir $seedFile
+    if ((Test-Path -LiteralPath $seedSrc) -and -not (Test-Path -LiteralPath $seedDst)) {
+      Copy-Item -LiteralPath $seedSrc -Destination $seedDst -Force -ErrorAction SilentlyContinue
+    }
+  }
+
+  # Patch Desktop / Start Menu / TaskBar shortcuts so normal launches after PC reboot or app update
+  # start directly with loopback debugging + non-default user-data-dir enabled (no flash / relaunch required).
+  $debugFlagStr = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir=`"$debugUserDataDir`""
   $shortcutRoots = @(
     (Join-Path $env:USERPROFILE "Desktop"),
     (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"),
@@ -325,8 +338,10 @@ try {
           $sc = $wsh.CreateShortcut($lnk.FullName)
           if ($sc.TargetPath -and ($sc.TargetPath -like "*Antigravity.exe")) {
             $curArgs = if ($sc.Arguments) { $sc.Arguments.Trim() } else { "" }
-            if ($curArgs -notlike "*--remote-debugging-port*") {
-              $sc.Arguments = if ($curArgs) { "$curArgs $debugFlagStr" } else { $debugFlagStr }
+            $cleaned = ($curArgs -replace '--remote-debugging-address=127\.0\.0\.1', '' -replace '--remote-debugging-port=\d+', '' -replace '--user-data-dir="[^"]*"', '' -replace '--user-data-dir=\S+', '' -replace '\s+', ' ').Trim()
+            $nextArgs = if ($cleaned) { "$cleaned $debugFlagStr" } else { $debugFlagStr }
+            if ($nextArgs -ne $curArgs) {
+              $sc.Arguments = $nextArgs
               $sc.Save()
               $patchedShortcuts++
             }
@@ -336,7 +351,7 @@ try {
     }
   } catch {}
   if ($patchedShortcuts -gt 0) {
-    Write-Host "  - 已为 $patchedShortcuts 个 Antigravity 快捷方式启用本地环回调试参数（重启电脑后直接打开即为中文）" -ForegroundColor Gray
+    Write-Host "  - 已为 $patchedShortcuts 个 Antigravity 快捷方式更新本地环回调试参数（适配 Antigravity 2.42+ / Electron 44+）" -ForegroundColor Gray
   }
 
   Write-Host "[5/5] 安装完成！" -ForegroundColor Green
@@ -349,7 +364,7 @@ try {
       Select-Object -First 1
 
     if ($runningMain) {
-      if ($runningMain.CommandLine -like "*--remote-debugging-port*") {
+      if (($runningMain.CommandLine -like "*--remote-debugging-port*") -and ($runningMain.CommandLine -like "*--user-data-dir=*")) {
         Write-Host ""
         Write-Host "Antigravity 已在调试模式运行，正在立即注入最新中文界面..." -ForegroundColor Cyan
         $envMap = @{}
@@ -362,8 +377,8 @@ try {
         }
       } else {
         Write-Host ""
-        Write-Host "检测到 Antigravity 正在以普通模式运行。" -ForegroundColor Yellow
-        Write-Host "请先保存当前工作，关闭 Antigravity 后再从开始菜单或桌面图标重新打开，汉化将自动加载。" -ForegroundColor Yellow
+        Write-Host "检测到 Antigravity 当前未以新版调试配置运行（Electron 44+ 需配合独立 user-data-dir）。" -ForegroundColor Yellow
+        Write-Host "请先保存当前工作，完全退出 Antigravity 后再从桌面或开始菜单快捷方式重新打开，汉化将立即生效。" -ForegroundColor Yellow
       }
     } else {
       Write-Host ""
@@ -371,7 +386,7 @@ try {
       $prevElectron = $env:ELECTRON_RUN_AS_NODE
       Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
       try {
-        Start-Process -FilePath $agExe -ArgumentList @("--remote-debugging-address=127.0.0.1", "--remote-debugging-port=9222")
+        Start-Process -FilePath $agExe -ArgumentList @("--remote-debugging-address=127.0.0.1", "--remote-debugging-port=9222", "--user-data-dir=$debugUserDataDir")
       } finally {
         if ($null -ne $prevElectron) { $env:ELECTRON_RUN_AS_NODE = $prevElectron }
       }

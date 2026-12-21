@@ -10,10 +10,15 @@ import {
   getProcessInfo,
   isMainAntigravityCommand,
   isPidAlive,
-  parseDebugPortFromCommand
+  parseDebugPortFromCommand,
+  parseUserDataDirFromCommand,
+  seedDebugUserDataDir
 } from './antigravity.mjs';
 import {
+  ANTIGRAVITY_DEBUG_SINGLETON_LOCK,
+  ANTIGRAVITY_DEBUG_USER_DATA_DIR,
   ANTIGRAVITY_SINGLETON_LOCK,
+  ANTIGRAVITY_USER_DATA_DIR,
   HANDOFF_STATE_FILE,
   IS_WINDOWS,
   RUNTIME_DIR
@@ -54,11 +59,18 @@ async function main(argv = process.argv.slice(2)) {
     await updateHandoffState({ status: 'skipped-process-changed', finishedAt: Date.now() });
     return;
   }
-  if (parseDebugPortFromCommand(proc.command) !== null) {
+  const existingPort = parseDebugPortFromCommand(proc.command);
+  const existingUserDataDir = parseUserDataDirFromCommand(proc.command);
+  const hasCustomUserDataDir = Boolean(
+    existingUserDataDir
+    && path.resolve(existingUserDataDir).toLowerCase() !== path.resolve(ANTIGRAVITY_USER_DATA_DIR).toLowerCase()
+  );
+  if (existingPort !== null && hasCustomUserDataDir) {
     await updateHandoffState({ status: 'skipped-already-debug', finishedAt: Date.now() });
     return;
   }
 
+  await seedDebugUserDataDir();
   const exePath = exeOverride || proc.executablePath || findAntigravityExecutablePath();
 
   // Graceful quit: SIGTERM on macOS; WM_CLOSE (taskkill without /F) on Windows.
@@ -117,9 +129,11 @@ function requestGracefulQuit(pid) {
 }
 
 function relaunchAntigravity({ exePath, port, preservedArgs }) {
+  const hasUserDataArg = preservedArgs.some((arg) => String(arg).startsWith('--user-data-dir='));
   const debugArgs = [
     '--remote-debugging-address=127.0.0.1',
     `--remote-debugging-port=${port}`,
+    ...(hasUserDataArg ? [] : [`--user-data-dir=${ANTIGRAVITY_DEBUG_USER_DATA_DIR}`]),
     ...preservedArgs
   ];
 
@@ -165,12 +179,19 @@ async function waitForExit(pid, timeoutMs) {
 async function waitForSingletonLockClear(timeoutMs) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    try {
-      await fs.lstat(ANTIGRAVITY_SINGLETON_LOCK);
-    } catch (error) {
-      if (error.code === 'ENOENT') {
-        return true;
+    let stillLocked = false;
+    for (const lockFile of [ANTIGRAVITY_SINGLETON_LOCK, ANTIGRAVITY_DEBUG_SINGLETON_LOCK]) {
+      try {
+        await fs.lstat(lockFile);
+        stillLocked = true;
+      } catch (error) {
+        if (error.code !== 'ENOENT') {
+          stillLocked = true;
+        }
       }
+    }
+    if (!stillLocked) {
+      return true;
     }
     await delay(100);
   }

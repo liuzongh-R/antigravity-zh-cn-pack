@@ -3,8 +3,21 @@ import childProcess from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { findAntigravityAppPath, findRunningAntigravityMainProcess, parseDebugPortFromCommand } from '../src/antigravity.mjs';
-import { ANTIGRAVITY_SINGLETON_LOCK, INSTALL_DIR, rootFromImportMeta } from '../src/paths.mjs';
+import {
+  findAntigravityAppPath,
+  findRunningAntigravityMainProcess,
+  parseDebugPortFromCommand,
+  parseUserDataDirFromCommand,
+  seedDebugUserDataDir
+} from '../src/antigravity.mjs';
+import {
+  ANTIGRAVITY_DEBUG_SINGLETON_LOCK,
+  ANTIGRAVITY_DEBUG_USER_DATA_DIR,
+  ANTIGRAVITY_SINGLETON_LOCK,
+  ANTIGRAVITY_USER_DATA_DIR,
+  INSTALL_DIR,
+  rootFromImportMeta
+} from '../src/paths.mjs';
 
 const root = rootFromImportMeta(import.meta.url);
 const FIXED_DEBUG_PORT = 9222;
@@ -113,7 +126,12 @@ async function prepareAntigravity(options) {
   }
 
   const runningProc = findRunningAntigravityMainProcess();
-  if (runningProc && parseDebugPortFromCommand(runningProc.command) !== null) {
+  const runningUserDataDir = runningProc ? parseUserDataDirFromCommand(runningProc.command) : null;
+  const hasCustomUserDataDir = Boolean(
+    runningUserDataDir
+    && path.resolve(runningUserDataDir).toLowerCase() !== path.resolve(ANTIGRAVITY_USER_DATA_DIR).toLowerCase()
+  );
+  if (runningProc && parseDebugPortFromCommand(runningProc.command) !== null && hasCustomUserDataDir) {
     console.log('- Antigravity is already running with remote debugging enabled; injecting live without restart');
     return;
   }
@@ -134,6 +152,7 @@ async function prepareAntigravity(options) {
     console.log(`\n[antigravity-zh-cn-pack] opening Antigravity with loopback DevTools port ${FIXED_DEBUG_PORT}`);
   }
 
+  await seedDebugUserDataDir();
   const cleanEnv = { ...process.env };
   delete cleanEnv.ELECTRON_RUN_AS_NODE;
 
@@ -144,7 +163,8 @@ async function prepareAntigravity(options) {
       appPath,
       '--args',
       '--remote-debugging-address=127.0.0.1',
-      `--remote-debugging-port=${FIXED_DEBUG_PORT}`
+      `--remote-debugging-port=${FIXED_DEBUG_PORT}`,
+      `--user-data-dir=${ANTIGRAVITY_DEBUG_USER_DATA_DIR}`
     ],
     {
       cwd: root,
@@ -210,12 +230,19 @@ async function waitForAntigravityExit(timeoutMs) {
 async function waitForSingletonLockClear(timeoutMs) {
   const startedAt = Date.now();
   while (Date.now() - startedAt < timeoutMs) {
-    try {
-      await fs.lstat(ANTIGRAVITY_SINGLETON_LOCK);
-    } catch (error) {
-      if (error.code === 'ENOENT') {
-        return true;
+    let stillLocked = false;
+    for (const lockFile of [ANTIGRAVITY_SINGLETON_LOCK, ANTIGRAVITY_DEBUG_SINGLETON_LOCK]) {
+      try {
+        await fs.lstat(lockFile);
+        stillLocked = true;
+      } catch (error) {
+        if (error.code !== 'ENOENT') {
+          stillLocked = true;
+        }
       }
+    }
+    if (!stillLocked) {
+      return true;
     }
     await delay(100);
   }
